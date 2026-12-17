@@ -62,9 +62,9 @@ h1, h2, h3, p { margin-top: 0; }
 .hero-meta { display: flex; gap: 8px; margin-top: 45px; }
 .hero-meta span, .tag-list span { padding: 5px 9px; border: 1px solid #30372f; border-radius: 2px; color: #a8afa5; font: 10px var(--mono); }
 .hero-art { position: relative; min-height: 415px; display: grid; place-items: center; isolation: isolate; }
-.art-orbit { position: absolute; z-index: -1; border: 1px solid rgba(181,243,109,.11); border-radius: 50%; transform: rotate(-24deg); }
+.art-orbit { position: absolute; z-index: -1; border: 1px solid rgba(181,243,109,.11); border-radius: 50%; transform: translate3d(var(--pull-x, 0%), var(--pull-y, 0%), 0) rotate(-24deg); will-change: transform; }
 .orbit-one { width: 470px; height: 310px; }
-.orbit-two { width: 530px; height: 355px; transform: rotate(28deg); }
+.orbit-two { width: 530px; height: 355px; transform: translate3d(var(--pull-x, 0%), var(--pull-y, 0%), 0) rotate(28deg); }
 .dashboard-card { position: relative; z-index: 1; width: min(410px, 100%); padding: 19px 21px 16px; border: 1px solid #343c34; border-radius: 6px; background: linear-gradient(145deg,#202720,#151a16 72%); box-shadow: 0 30px 85px rgba(0,0,0,.4); transform: rotate(-2deg); }
 .dashboard-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 15px; border-bottom: 1px solid #30372f; }
 .window-dots { display: flex; gap: 4px; }
