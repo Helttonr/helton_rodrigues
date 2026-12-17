@@ -93,3 +93,93 @@ if (heroArt && artOrbits.length && supportsHover && !prefersReducedMotion) {
     scheduleAnimation();
   }, { passive: true });
 }
+
+  const waveCanvas = document.querySelector(".ambient-waves");
+  const waveContext = waveCanvas ? waveCanvas.getContext("2d") : null;
+
+  if (waveCanvas && waveContext) {
+    const waveCount = 6;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    let animationFrame = 0;
+    let lastFrameTime = 0;
+
+    const drawWaves = (time = 0) => {
+      waveContext.clearRect(0, 0, canvasWidth, canvasHeight);
+      const spacing = canvasHeight / (waveCount + 1);
+      const amplitude = Math.min(32, canvasHeight * 0.04);
+
+      for (let index = 0; index < waveCount; index += 1) {
+        const phase = time * 0.00008 * (index % 2 === 0 ? 1 : -0.75) + index * 0.8;
+        const wavelength = canvasWidth / (1.15 + index * 0.08);
+
+        waveContext.beginPath();
+        for (let x = 0; x <= canvasWidth; x += 8) {
+          const angle = (x / wavelength) * Math.PI * 2 + phase;
+          const detail = Math.sin(angle * 2.4 - phase * 0.55 + index) * amplitude * 0.24;
+          const y = spacing * (index + 1)
+            + Math.sin(angle) * amplitude * (0.7 + (index % 3) * 0.15)
+            + detail;
+
+          if (x === 0) {
+            waveContext.moveTo(x, y);
+          } else {
+            waveContext.lineTo(x, y);
+          }
+        }
+
+        waveContext.strokeStyle = `rgba(181, 243, 109, ${0.08 + (index % 3) * 0.025})`;
+        waveContext.lineWidth = 1;
+        waveContext.stroke();
+      }
+    };
+
+    const resizeCanvas = () => {
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+      canvasWidth = window.innerWidth;
+      canvasHeight = window.innerHeight;
+      waveCanvas.width = Math.round(canvasWidth * pixelRatio);
+      waveCanvas.height = Math.round(canvasHeight * pixelRatio);
+      waveContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      drawWaves(lastFrameTime);
+    };
+
+    const animateWaves = (time) => {
+      if (document.hidden) {
+        animationFrame = 0;
+        return;
+      }
+
+      if (time - lastFrameTime >= 1000 / 30) {
+        lastFrameTime = time;
+        drawWaves(time);
+      }
+      animationFrame = requestAnimationFrame(animateWaves);
+    };
+
+    const startAnimation = () => {
+      if (!motionPreference.matches && !document.hidden && !animationFrame) {
+        animationFrame = requestAnimationFrame(animateWaves);
+      }
+    };
+
+    const stopAnimation = () => {
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+      }
+    };
+
+    window.addEventListener("resize", resizeCanvas, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopAnimation();
+      } else {
+        startAnimation();
+      }
+    });
+
+    resizeCanvas();
+    startAnimation();
+  }
